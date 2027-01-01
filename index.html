@@ -15,24 +15,27 @@
 </head>
 <body>
     <header class="site-header">
-        <img src="assets/brand/wordmark.png" alt="Batbusters" class="logo" width="1280" height="543">
-        <p class="kicker">12U Travel Softball</p>
+        <p class="hero">Batbusters</p>
+        <p class="kicker" id="fundraiser">12U Travel Softball</p>
         <h1 id="title">Super Bowl Squares</h1>
+        <p class="matchup" id="matchup"></p>
         <p id="when"></p>
         <p id="where"></p>
-        <span class="softball" aria-hidden="true"></span>
     </header>
-    <div class="seam"></div>
 
     <main>
         <section aria-label="At a glance">
-            <dl class="facts">
+            <dl class="facts stats">
                 <div><dt>Per square</dt><dd id="price"></dd></div>
+                <div><dt>In prizes</dt><dd id="prizes"></dd></div>
                 <div><dt>Squares open</dt><dd id="open-count"></dd></div>
-                <div><dt>Prizes</dt><dd id="prizes"></dd></div>
-                <div><dt>Kickoff in</dt><dd id="countdown"></dd></div>
+                <div class="countdown"><dt>Kickoff in</dt><dd id="countdown"></dd></div>
             </dl>
-            <p class="note" id="support"></p>
+        </section>
+
+        <section>
+            <h2>Payouts and winners</h2>
+            <ul class="quarters" id="quarters"></ul>
         </section>
 
         <section>
@@ -41,16 +44,12 @@
             <div id="board"></div>
         </section>
 
-        <section>
-            <h2>Payouts and winners</h2>
-            <ul class="quarters" id="quarters"></ul>
-        </section>
-
         <section class="pay">
             <h2>How to pay</h2>
             <p>Pick your open squares, then send <span id="pay-price"></span> for each one on Venmo.</p>
-            <p class="venmo" id="venmo"></p>
+            <p class="venmo">Venmo <span id="venmo"></span></p>
             <p id="pay-note"></p>
+            <p id="support"></p>
         </section>
 
         <section>
@@ -62,6 +61,7 @@
     <footer class="site-footer">
         <a href="superbowl_squares_social.html">Share image</a>
         <a href="archive.html">Last year's board</a>
+        <img src="assets/brand/wordmark.png" alt="Batbusters" class="wordmark" width="1280" height="543">
         <p class="tagline">Outwork <span aria-hidden="true">◆</span> Outplay <span aria-hidden="true">◆</span> Outlast</p>
     </footer>
 
@@ -81,6 +81,8 @@
 
             document.title = config.event + ' Squares - Batbusters';
             set('title', config.event + ' Squares');
+            set('fundraiser', config.fundraiser + ' fundraiser');
+            set('matchup', config.team1 + ' vs ' + config.team2);
             set('when', config.date + ', ' + config.kickoffTime);
             set('where', config.venue + ', ' + config.city);
             set('price', price);

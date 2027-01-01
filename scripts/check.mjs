@@ -179,6 +179,7 @@ check('pages carry the Batbusters branding', pages.flatMap(page => {
     return [
         expect(html.includes('assets/site.css'), `${page}: does not use assets/site.css`),
         expect(html.includes('src="assets/brand/wordmark.png" alt="Batbusters"'), `${page}: no wordmark`),
+        expect(html.includes('<p class="hero">Batbusters</p>'), `${page}: no block title`),
         expect(/<link rel="icon"[^>]*href="assets\/brand\/favicon\.png"/.test(html), `${page}: no favicon`),
         expect(/class="tagline">Outwork .*Outplay .*Outlast</.test(html), `${page}: no tagline`)
     ];

@@ -9,13 +9,14 @@
     --maroon: #4f0012;
     --red: #8c0000;         /* the wordmark red */
     --crimson: #c8141f;     /* flyer bars and stripes */
-    --ball: #f2e03a;        /* softball yellow: winners and key numbers */
+    --ball: #f2e03a;        /* softball yellow: matchup, Venmo, winners */
     --white: #fff;
     --muted: #cdc3c5;
     --ink: #1d0c10;         /* text on light surfaces */
     --display: 'Oswald', 'Arial Narrow', Impact, sans-serif;
     --body: 'Montserrat', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-    --slant: skewX(-8deg);
+    --slant: skewX(-12deg);
+    --unslant: skewX(12deg);
     --brush-shape: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 14' preserveAspectRatio='none'%3E%3Cpath d='M0 10C40 4 110 1 200 2L186 4 198 5C140 5 80 7 34 12L46 9C28 10 14 12 2 13L12 10Z'/%3E%3C/svg%3E");
 }
 
@@ -28,8 +29,8 @@ body {
     line-height: 1.55;
     color: var(--white);
     background:
-        repeating-linear-gradient(115deg, rgba(255, 255, 255, 0.022) 0 1px, transparent 1px 7px),
-        radial-gradient(90% 1100px at 50% 0, #3a0a12, transparent) no-repeat,
+        repeating-linear-gradient(115deg, rgba(255, 255, 255, 0.03) 0 1px, transparent 1px 7px),
+        radial-gradient(circle 820px at 50% 100px, #4a0c16, rgba(74, 12, 22, 0)) no-repeat,
         var(--black);
 }
 
@@ -39,53 +40,40 @@ a:hover { text-decoration-color: var(--ball); }
 
 h1, h2, h3 { font-family: var(--display); font-weight: 700; font-style: italic; text-transform: uppercase; line-height: 1.15; }
 
-/* Header: wordmark over slanted flyer bars */
-.site-header { position: relative; isolation: isolate; text-align: center; padding: 26px 16px 24px; }
+/* Header: laid out like the top of the share image */
+.site-header { position: relative; isolation: isolate; text-align: center; padding: clamp(30px, 6vw, 56px) 16px 4px; }
+/* Red and maroon corner bars */
 .site-header::before {
     content: ''; position: absolute; inset: 0; z-index: -1;
-    background: linear-gradient(115deg,
-        var(--red) 0 7%, transparent 7% 8.5%, var(--red) 8.5% 11%, transparent 11% 89%,
-        var(--red) 89% 91.5%, transparent 91.5% 93%, var(--red) 93%);
-    opacity: 0.75;
-    -webkit-mask-image: linear-gradient(#000 35%, transparent);
-    mask-image: linear-gradient(#000 35%, transparent);
+    background:
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 340'%3E%3Cpath fill='%238c0000' d='M0 0H90L0 225zM115 0h34L29 300H0V287.5z'/%3E%3Cpath fill='%234f0012' d='M172 0h18L70 300H52z'/%3E%3C/svg%3E") left top no-repeat,
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='840 0 240 340'%3E%3Cpath fill='%238c0000' d='M1070 0h10v340H934zM1010 0h34L908 340h-34z'/%3E%3Cpath fill='%234f0012' d='M969 0h18L851 340h-18z'/%3E%3C/svg%3E") right top no-repeat;
+    background-size: clamp(100px, 24vw, 260px) auto;
 }
-/* The dark red wordmark needs a white outline on black, as on the schedule flyer. */
-.site-header .logo {
-    display: block; width: min(440px, 80vw); height: auto; margin: 0 auto;
-    filter: drop-shadow(2px 0 0 #fff) drop-shadow(-2px 0 0 #fff) drop-shadow(0 2px 0 #fff) drop-shadow(0 -2px 0 #fff)
-        drop-shadow(0 8px 12px rgba(0, 0, 0, 0.6));
+.hero, .site-header h1 { font-family: var(--display); font-weight: 700; font-style: italic; text-transform: uppercase; color: #fff; }
+.hero { font-size: min(16.2vw, 150px); line-height: 1.12; letter-spacing: -0.005em; }
+.site-header.compact .hero { font-size: min(14vw, 104px); }
+.site-header .kicker {
+    display: flex; align-items: center; justify-content: center; gap: 12px; margin-top: clamp(8px, 2vw, 18px);
+    font-family: var(--display); font-weight: 500; font-size: clamp(1rem, 3vw, 1.5rem); line-height: 1.3; text-transform: uppercase; white-space: nowrap;
 }
-.site-header .logo.small { width: min(260px, 60vw); }
-.site-header h1 { font-size: clamp(1.9rem, 8.4vw, 3.6rem); margin-top: 8px; text-wrap: balance; text-shadow: 3px 3px 0 var(--red); }
+.kicker::before, .kicker::after { content: ''; flex: 0 1 80px; height: 3px; background: var(--crimson); }
+.site-header h1 { font-size: min(8.7vw, 84px); line-height: 1.2; margin: 6px -12px 0; text-wrap: balance; text-shadow: 0.05em 0.05em 0 var(--red); }
 .site-header h1::after {
-    content: ''; display: block; width: min(340px, 74%); height: 12px; margin: 8px auto 12px;
+    content: ''; display: block; width: 66%; max-width: 560px; height: clamp(10px, 2vw, 16px); margin: 4px auto 10px;
     background: var(--crimson); -webkit-mask: var(--brush-shape) center / 100% 100% no-repeat; mask: var(--brush-shape) center / 100% 100% no-repeat;
 }
-.site-header p { font-weight: 600; margin-top: 4px; }
-.site-header .kicker {
-    display: flex; align-items: center; justify-content: center; gap: 12px; margin-top: 16px;
-    font-family: var(--display); font-weight: 500; letter-spacing: 0.2em; text-transform: uppercase;
-}
-.kicker::before, .kicker::after { content: ''; width: 44px; height: 2px; background: var(--crimson); }
-
-/* Yellow softball with the B */
-.softball {
-    position: absolute; z-index: 1; right: max(10px, 50% - 400px); bottom: -24px;
-    width: clamp(58px, 13vw, 116px); aspect-ratio: 1; border-radius: 50%;
-    background: url('brand/b-logo.png') center / 54% no-repeat, url('brand/softball.svg') center / 100% no-repeat;
-    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.6);
+.site-header p:not(.hero, .kicker, .matchup) { font-weight: 600; font-size: clamp(0.95rem, 2.4vw, 1.25rem); line-height: 1.5; text-wrap: balance; }
+.site-header .matchup {
+    font-family: var(--display); font-weight: 600; font-size: clamp(1.2rem, 5.6vw, 2.3rem); line-height: 1.3;
+    text-transform: uppercase; text-wrap: balance; color: var(--ball); margin-bottom: 4px;
 }
 
-/* Red band with white softball stitching */
-.seam {
-    height: 24px; border-top: 3px solid #fff;
-    background: var(--red) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22'%3E%3Cpath d='M0 11h22M5 4l5 7-5 7' fill='none' stroke='%23fff' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E") center / 20px 20px repeat-x;
-}
-
-main { flex: 1 0 auto; width: 100%; max-width: 860px; margin: 0 auto; padding: 32px 16px 44px; }
+main { flex: 1 0 auto; padding: 24px 0 44px; }
+/* Content sits in a centered column; the Venmo band runs the full width. */
+main > * { max-width: 892px; margin-inline: auto; padding-inline: 16px; }
 section + section { margin-top: 44px; }
-h2 { font-size: clamp(1.6rem, 6vw, 2.1rem); margin-bottom: 14px; }
+h2 { font-size: clamp(1.8rem, 7vw, 2.5rem); margin-bottom: 14px; text-shadow: 0.05em 0.05em 0 var(--red); }
 h2::after {
     content: ''; display: block; width: 130px; height: 8px; margin-top: 4px;
     background: var(--crimson); -webkit-mask: var(--brush-shape) center / 100% 100% no-repeat; mask: var(--brush-shape) center / 100% 100% no-repeat;
@@ -94,26 +82,35 @@ h3 { font-size: 1rem; }
 .note { color: var(--muted); font-size: 0.92rem; }
 .load-error { background: var(--ball); color: var(--ink); padding: 12px 16px; text-align: center; font-weight: 700; }
 
-/* Key facts: slanted panels with a red edge */
-.facts { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; padding: 0 6px; }
-.facts div { transform: var(--slant); padding: 10px 14px; background: var(--panel); border: 1px solid var(--panel-line); border-right: 5px solid var(--crimson); }
-.facts dt { font-family: var(--display); font-weight: 500; color: var(--muted); font-size: 0.82rem; letter-spacing: 0.12em; text-transform: uppercase; }
-.facts dd { margin: 0; font-family: var(--display); font-size: 1.6rem; font-weight: 700; line-height: 1.25; font-variant-numeric: tabular-nums; }
-.facts + .note { margin-top: 14px; }
+/* Stat panels: dark and slanted with a crimson offset edge. The box leans, the labels are turned
+   back upright, and the numbers lean with the box (which is why they are not also italic). */
+.facts { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px 16px; padding: 0 12px; text-align: center; }
+.facts div {
+    display: flex; flex-direction: column-reverse; justify-content: center; padding: 8px 6px 10px;
+    transform: var(--slant); background: var(--panel); box-shadow: 6px 0 0 var(--crimson);
+}
+.facts dt { transform: var(--unslant); font-family: var(--display); font-weight: 500; color: var(--muted); font-size: clamp(0.82rem, 2.4vw, 1.1rem); line-height: 1.3; text-transform: uppercase; }
+.facts dd { margin: 0; font-family: var(--display); font-size: clamp(1.7rem, 5.4vw, 2.7rem); font-weight: 700; line-height: 1.2; white-space: nowrap; font-variant-numeric: tabular-nums; }
+/* Main page: three panels in a row, then the countdown as a slim strip */
+.facts.stats { grid-template-columns: repeat(3, 1fr); }
+.stats dt { white-space: nowrap; }
+.stats dd { font-size: clamp(1.3rem, 5.9vw, 3.2rem); }
+.stats .countdown { grid-column: 1 / -1; flex-direction: row; align-items: baseline; gap: 12px; padding: 5px 6px; }
+.stats .countdown dd { font-size: clamp(1.3rem, 4vw, 1.8rem); color: var(--ball); }
 
 /* Board: open squares are dark, sold are white, winners are softball yellow */
-.axis { font-family: var(--display); font-weight: 600; font-size: 1.05rem; letter-spacing: 0.06em; text-transform: uppercase; }
+.axis { color: var(--ball); font-family: var(--display); font-weight: 600; font-size: 1.05rem; letter-spacing: 0.06em; text-transform: uppercase; }
 .axis-top { margin-top: 14px; }
 .axis-side { margin-bottom: 8px; }
 .board-scroll { overflow-x: auto; margin: 0 -16px; padding: 0 16px 10px; }
 .board { border-collapse: separate; border-spacing: 2px; margin: 0 auto; }
-.board th, .board .corner { background: var(--red); color: #fff; height: 38px; min-width: 36px; font-family: var(--display); font-size: 1.2rem; font-weight: 700; border-radius: 2px; }
+.board th, .board .corner { background: var(--red); color: #fff; height: 38px; min-width: 36px; font-family: var(--display); font-size: 1.3rem; font-weight: 700; font-style: italic; }
 .board tbody th, .board .corner { position: sticky; left: 0; z-index: 1; box-shadow: 0 0 0 2px var(--black); }
 .board td { padding: 0; }
 .square {
     display: flex; flex-direction: column; align-items: center; justify-content: center;
     width: 72px; height: 50px; padding: 0;
-    border: 1px solid var(--panel-line); border-radius: 2px;
+    border: 1px solid var(--panel-line); border-radius: 0;
     font-family: var(--display); font-size: 0.88rem; font-weight: 600; line-height: 1.15;
     overflow-wrap: anywhere; cursor: pointer;
 }
@@ -137,43 +134,55 @@ h3 { font-size: 1rem; }
 .details dt { flex: 0 0 62px; color: var(--muted); }
 .details dd { margin: 0; font-weight: 600; min-width: 0; overflow-wrap: anywhere; }
 
-/* Quarters */
-.quarters { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
-.quarter { border: 1px solid var(--panel-line); background: var(--panel); padding: 0 14px 12px; font-size: 0.92rem; }
-.quarter h3 {
-    margin: 0 -14px 8px; padding: 5px 30px 5px 14px; background: var(--red);
-    clip-path: polygon(0 0, 100% 0, calc(100% - 16px) 100%, 0 100%); letter-spacing: 0.06em;
+/* Payout tiles: white and slanted with red numbers; a decided quarter turns winner yellow */
+.quarters { list-style: none; padding: 0 20px; display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px 14px; text-align: center; }
+.quarter {
+    transform: var(--slant); padding: 8px 10px 12px; background: #fff; color: var(--ink);
+    font-size: 0.85rem; font-weight: 600; line-height: 1.4;
 }
-.quarter .prize { font-family: var(--display); font-style: italic; font-size: 2.1rem; font-weight: 700; line-height: 1.2; }
-.quarter .winner { color: var(--muted); }
-.quarter.decided { background: #2b2408; border-color: var(--ball); }
-.quarter.decided h3 { background: var(--ball); color: var(--ink); }
-.quarter.decided .prize { color: var(--ball); }
-.quarter.decided .winner { color: #fff; font-weight: 700; }
+.quarter h3, .quarter p:not(.prize) { transform: var(--unslant); overflow-wrap: anywhere; }
+.quarter h3 { font-style: normal; font-weight: 600; font-size: 1.1rem; line-height: 1.3; color: var(--maroon); }
+.quarter .prize { font-family: var(--display); font-size: clamp(2.3rem, 9vw, 3rem); font-weight: 700; line-height: 1.15; color: var(--red); margin-bottom: 4px; }
+.quarter .winner { color: #5f4a4e; }
+.quarter.decided { background: var(--ball); }
+.quarter.decided .winner { color: var(--ink); font-weight: 700; }
 
-/* Payment and rules */
-.pay {
-    padding: 22px 20px; border: 1px solid var(--crimson); border-left-width: 6px;
-    background: repeating-linear-gradient(115deg, rgba(0, 0, 0, 0.13) 0 10px, transparent 10px 26px), linear-gradient(115deg, var(--red), var(--maroon));
+/* Venmo band: full width, red, with a slanted white edge, as at the bottom of the share image */
+main > .pay {
+    --lean: clamp(10px, 2.2vw, 30px);
+    position: relative; isolation: isolate; max-width: none; text-align: center;
+    padding-block: calc(var(--lean) + 22px);
+    background: #fff; clip-path: polygon(0 var(--lean), 100% 0, 100% calc(100% - var(--lean)), 0 100%);
 }
-.pay h2::after { background: #fff; }
-.pay .venmo { font-family: var(--display); font-style: italic; font-size: 2rem; font-weight: 700; line-height: 1.3; margin: 6px 0; color: var(--ball); }
+.pay::before {
+    content: ''; position: absolute; inset: 0; z-index: -1; background: var(--red);
+    clip-path: polygon(0 calc(var(--lean) + 6px), 100% 6px, 100% calc(100% - var(--lean) - 6px), 0 calc(100% - 6px));
+}
+.pay h2 { font-size: clamp(1.3rem, 4vw, 1.7rem); margin-bottom: 4px; text-shadow: none; }
+.pay h2::after { display: none; }
+.pay p { font-weight: 600; }
+.pay .venmo { font-family: var(--display); font-style: italic; font-size: min(9.6vw, 4.4rem); font-weight: 700; line-height: 1.25; margin: 2px 0 4px; color: var(--ball); overflow-wrap: anywhere; }
 .rules { padding-left: 1.5em; max-width: 68ch; }
 .rules li::marker { font-family: var(--display); font-weight: 700; }
 .rules li + li { margin-top: 10px; }
 
-/* Footer: links, then the tagline on a slanted bar */
+/* Footer: links, a small script wordmark, a red band, then the tagline on a black strip */
 .site-footer { padding-top: 12px; text-align: center; }
 .site-footer a { margin: 0 12px; display: inline-block; padding: 8px 0; font-weight: 600; }
-.tagline {
-    position: relative; isolation: isolate; margin-top: 16px;
-    padding: 34px 8px calc(20px + env(safe-area-inset-bottom));
-    background: #fff; clip-path: polygon(0 20px, 100% 0, 100% 100%, 0 100%);
-    font-family: var(--display); font-style: italic; font-weight: 700; text-transform: uppercase; white-space: nowrap;
-    font-size: clamp(0.85rem, 4.1vw, 1.5rem); letter-spacing: 0.16em;
+/* The dark red wordmark needs a white outline on black. */
+.wordmark {
+    display: block; width: 132px; height: auto; margin: 14px auto 4px;
+    filter: drop-shadow(1px 0 0 #fff) drop-shadow(-1px 0 0 #fff) drop-shadow(0 1px 0 #fff) drop-shadow(0 -1px 0 #fff);
 }
-.tagline::before { content: ''; position: absolute; inset: 5px 0 0; z-index: -1; background: var(--red); clip-path: polygon(0 20px, 100% 0, 100% 100%, 0 100%); }
-.tagline span { font-style: normal; font-size: 0.7em; margin: 0 0.3em; vertical-align: 0.15em; }
+.tagline {
+    position: relative; isolation: isolate; margin-top: 10px;
+    padding: 56px 8px calc(12px + env(safe-area-inset-bottom)); background: linear-gradient(var(--red) 44px, var(--black) 0);
+    clip-path: polygon(0 24px, 100% 0, 100% 100%, 0 100%);
+    font-family: var(--display); font-style: italic; font-weight: 700; text-transform: uppercase; white-space: nowrap;
+    font-size: clamp(1rem, 4.6vw, 1.5rem); line-height: 1.5;
+}
+.tagline::before { content: ''; position: absolute; inset: 0; background: #fff; clip-path: polygon(0 24px, 100% 0, 100% 5px, 0 29px); }
+.tagline span { font-style: normal; color: var(--crimson); font-size: 0.75em; margin: 0 0.8em; vertical-align: 0.12em; }
 
 /* Controls */
 .button {
@@ -207,9 +216,6 @@ input::placeholder { color: #6d5a5d; opacity: 1; }
 .moved { text-align: center; }
 
 @media (min-width: 700px) {
-    .facts { grid-template-columns: repeat(4, 1fr); }
+    .facts:not(.stats), .quarters { grid-template-columns: repeat(4, 1fr); }
     .square { width: 74px; }
-}
-@media (max-width: 359px) {
-    .softball { display: none; }
 }
