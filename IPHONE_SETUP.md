@@ -1,121 +1,75 @@
 # Managing Squares from Your iPhone
 
-## One-Time Setup (5 minutes on computer)
+The repository is `batbusters-squares`, and the site is at:
 
-### 1. Create a GitHub Repository
-1. Go to [github.com](https://github.com) and sign in (or create account)
-2. Click the **+** button → **New repository**
-3. Name it: `superbowl-squares`
-4. Check **Public** (required for free hosting)
-5. Click **Create repository**
+```
+https://darlingr.github.io/batbusters-squares/
+```
 
-### 2. Upload Your Files
-1. On the new repo page, click **uploading an existing file**
-2. Drag ALL files from this folder into the browser:
-   - `cfp_championship_flyer.html`
-   - `superbowl_squares_flyer.html`
-   - `admin.html`
-   - `BBLogo.png`
-   - `BBLogo2.png`
-   - `data/cfp_squares.js`
-   - `data/superbowl_squares.js`
-3. Click **Commit changes**
+## One-Time Setup
 
-### 3. Enable GitHub Pages (Free Hosting)
-1. Go to your repo → **Settings** tab
-2. Scroll down to **Pages** in the left sidebar
-3. Under "Source", select **main** branch
-4. Click **Save**
-5. Wait 1-2 minutes, then your site is live at:
-   ```
-   https://YOUR-USERNAME.github.io/superbowl-squares/cfp_championship_flyer.html
-   ```
+1. Install the **GitHub** app from the App Store (free) and sign in.
+2. Open the `batbusters-squares` repository and star it so it is easy to find.
+
+Starting over with a new copy? On [github.com](https://github.com), create a **public** repository named `batbusters-squares`, upload everything in this folder (keep the `assets` and `data` folders as they are), then go to **Settings → Pages** and choose the **main** branch.
 
 ---
 
-## Daily Management from iPhone
+## When Someone Buys Squares
 
-### Download the GitHub App
-1. Install **GitHub** app from App Store (free)
-2. Sign in with your account
+**Names are public.** Always use first name + last initial: `"John S"`, never `"John Smith"`. This goes for commit messages too.
 
-### When Someone Buys Squares
+**Option A: Admin page (recommended)**
+1. Open `admin.html` on the site in Safari.
+2. Type the buyer's name and tap their squares. Full names are shortened for you.
+3. Tap **Copy squares**.
+4. In GitHub, open `data/superbowl_squares.js` and tap edit.
+5. Replace the whole `const SUPERBOWL_SQUARES = [ ... ];` block with what you copied.
+6. Commit. The site updates in about a minute.
 
-**Option A: Quick Edit (Recommended)**
-1. Open GitHub app → Your repo → `data` folder
-2. Tap `cfp_squares.js` (or `superbowl_squares.js`)
-3. Tap the **pencil icon** to edit
-4. Find the square number and replace `null` with `"Name"`
+Commit before you close the admin page or start another batch. The admin page does not save.
+
+**Option B: Quick edit**
+1. In GitHub, open `data/superbowl_squares.js` and tap edit.
+2. Find the square and replace `null` with the name in quotes.
    ```
-   Example: Square 15 is row 1, position 5
+   Example: square 15 is row 1, position 4 (the 5th spot in that row)
    Before: null, null, null, null, null, null, ...
-   After:  null, null, null, null, "John Smith", null, ...
+   After:  null, null, null, null, "John S", null, ...
    ```
-5. Tap **Commit changes**
-6. Site updates automatically in ~1 minute!
+3. Commit.
 
-**Option B: Use Admin Page**
-1. Open `admin.html` in Safari on your phone
-2. Enter buyer name, tap their squares
-3. Copy the export code
-4. Paste into GitHub file (Option A steps 1-5)
-
-### Square Number → Array Position Cheat Sheet
+### Square Number Cheat Sheet
 ```
 Squares 1-10   = Row 0 (positions 0-9)
 Squares 11-20  = Row 1 (positions 0-9)
 Squares 21-30  = Row 2 (positions 0-9)
 ... and so on
 
-Formula: Row = (square# - 1) ÷ 10 (round down)
-         Position in row = (square# - 1) % 10
+Row      = (square number - 1) ÷ 10, rounded down
+Position = the remainder
+
+Square 15: 14 ÷ 10 = row 1, remainder 4
 ```
 
 ---
 
-## Sharing the Flyer
+## Draw Day and Game Day
 
-### Share as Image (Best for Facebook Posts)
-1. Open your flyer link in Safari
-2. Tap **Download for Facebook** button
-3. Image saves to your Photos
-4. Post to Facebook, text to friends, etc.
+1. **Draw:** after sales close, open the admin page, tap **Draw numbers** once, then **Copy numbers** and paste over the `SUPERBOWL_NUMBERS` block.
+2. **Scores:** at the end of each quarter, enter both teams' total scores, then **Copy scores** and paste over the `SUPERBOWL_SCORES` block. The final score includes overtime.
 
-### Share as Link (Shows Live Grid)
-Just copy and share your GitHub Pages URL:
-```
-https://YOUR-USERNAME.github.io/superbowl-squares/cfp_championship_flyer.html
-```
-
-### Ask Others to Share
-Send them the link! They can:
-1. Open it on their phone
-2. Tap "Download for Facebook"
-3. Post to their own Facebook/groups
+The main page highlights the winning squares by itself.
 
 ---
 
-## Quick Reference
+## Sharing
 
-| Task | Where to Do It |
-|------|----------------|
-| Someone buys squares | Edit `data/cfp_squares.js` in GitHub app |
-| Download flyer image | Open flyer link → tap Download button |
-| Check current sales | Open flyer link (shows live grid) |
-| Share with families | Send them the flyer link |
+- **Image:** open `superbowl_squares_social.html`, then press and hold the image to save it to Photos, or tap **Download image**.
+- **Link:** share `https://darlingr.github.io/batbusters-squares/` for the live board.
 
----
+## Pricing
 
-## CFP Championship Pricing
-- **$10 per square**
-- Total pot: $1,000
-- Prize pool: $500 (50%)
-- Team fundraiser: $500 (50%)
-- Payouts: Q1 $50 | Half $100 | Q3 $100 | Final $250
-
-## Super Bowl Pricing
-- **$20 per square**
-- Total pot: $2,000
-- Prize pool: $1,000 (50%)
-- Team fundraiser: $1,000 (50%)
-- Payouts: Q1 $100 | Half $200 | Q3 $200 | Final $500
+- **$20 per square**, $2,000 pot when full
+- Prizes: $1,000 (50%). Team: $1,000 (50%)
+- Payouts: Q1 $100 | Halftime $200 | Q3 $200 | Final $500

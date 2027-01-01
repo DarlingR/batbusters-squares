@@ -1,0 +1,194 @@
+// Checks the data files and pages. Run from anywhere: node scripts/check.mjs
+// Exits with code 1 if anything fails. Warnings do not fail the check.
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
+import { dirname, join, relative } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import vm from 'node:vm';
+import { webcrypto } from 'node:crypto';
+
+const root = join(dirname(fileURLToPath(import.meta.url)), '..');
+const read = path => readFileSync(join(root, path), 'utf8');
+let failures = 0;
+
+function check(label, problems) {
+    const list = [problems].flat().filter(Boolean);
+    console.log((list.length ? 'FAIL  ' : 'ok    ') + label);
+    list.forEach(p => console.log('        ' + p));
+    if (list.length) failures++;
+}
+const warn = message => console.log('warn  ' + message);
+const expect = (ok, problem) => ok ? null : problem;
+
+// Load the browser scripts in a sandbox and hand back their top-level constants.
+function load(paths, names) {
+    const context = vm.createContext({ crypto: webcrypto });
+    paths.forEach(path => vm.runInContext(read(path), context, { filename: path }));
+    return JSON.parse(vm.runInContext(`JSON.stringify({ ${names.join(', ')} })`, context));
+}
+
+const isDigits = list => Array.isArray(list) && list.length === 10 &&
+    [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].every(d => list.includes(d));
+const isBlank = list => Array.isArray(list) && list.length === 10 && list.every(n => n === null);
+
+function nameProblems(squares, file) {
+    const problems = [];
+    new Set(squares.filter(s => s !== null)).forEach(name => {
+        if (typeof name !== 'string' || !name.trim()) {
+            problems.push(`${JSON.stringify(name)} is not a name; use null for an open square`);
+            return;
+        }
+        const words = name.trim().split(/\s+/);
+        if (words.length < 2 || !/^\p{L}\.?$/u.test(words[words.length - 1])) {
+            problems.push(`"${name}" should be first name + last initial`);
+        } else if (words.length > 2) {
+            warn(`${file}: "${name}" has more than two words; make sure no last name is showing`);
+        }
+    });
+    return problems;
+}
+
+function scoreProblems(scores) {
+    const problems = [];
+    const previous = { team1: 0, team2: 0 };
+    for (const quarter of ['q1', 'half', 'q3', 'final']) {
+        const score = scores?.[quarter];
+        if (!score) { problems.push(`${quarter} is missing`); continue; }
+        if ((score.team1 === null) !== (score.team2 === null)) problems.push(`${quarter} has only one team's score`);
+        for (const team of ['team1', 'team2']) {
+            const value = score[team];
+            if (value === null) continue;
+            if (!Number.isInteger(value) || value < 0) problems.push(`${quarter} ${team} is not a whole number`);
+            else if (value < previous[team]) problems.push(`${quarter} ${team} is lower than the quarter before`);
+            else previous[team] = value;
+        }
+    }
+    return problems;
+}
+
+// --- This year's data ---
+const dataFile = 'data/superbowl_squares.js';
+let data;
+try {
+    data = load([dataFile], ['SUPERBOWL_CONFIG', 'SUPERBOWL_SQUARES', 'SUPERBOWL_NUMBERS', 'SUPERBOWL_SCORES']);
+    check(`${dataFile} loads`, []);
+} catch (e) {
+    check(`${dataFile} loads`, e.message);
+}
+if (data) {
+    const { SUPERBOWL_CONFIG: config, SUPERBOWL_SQUARES: squares, SUPERBOWL_NUMBERS: numbers, SUPERBOWL_SCORES: scores } = data;
+
+    check('exactly 100 squares', expect(squares.length === 100, `found ${squares.length}`));
+    check('owner names are first name + last initial', nameProblems(squares, dataFile));
+    check('numbers are all null or 0-9 once each', [
+        ...['team1', 'team2'].map(t => expect(isDigits(numbers[t]) || isBlank(numbers[t]), `${t}: ${JSON.stringify(numbers[t])}`)),
+        expect(isDigits(numbers.team1) === isDigits(numbers.team2), 'only one team has been drawn')
+    ]);
+    check('scores are valid', scoreProblems(scores));
+
+    const prizes = 100 * config.pricePerSquare * (1 - config.teamShare);
+    const paid = ['q1', 'half', 'q3', 'final'].reduce((sum, q) => sum + config.payouts[q], 0);
+    check('payouts add up to half the pot', [
+        expect(config.teamShare === 0.5, `team share is ${config.teamShare}, expected 0.5`),
+        expect(paid === prizes, `payouts are $${paid}, prize pool is $${prizes}`)
+    ]);
+
+    const kickoff = new Date(config.kickoff);
+    const eastern = options => new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', ...options }).format(kickoff);
+    const valid = !Number.isNaN(kickoff.getTime());
+    check('config is set for Super Bowl LXI', [
+        expect(config.event === 'Super Bowl LXI', `event is "${config.event}"`),
+        expect(config.date === 'Sunday, February 14, 2027', `date is "${config.date}"`),
+        expect(config.kickoffTime === '6:30 PM ET', `kickoffTime is "${config.kickoffTime}"`),
+        expect(config.venue === 'SoFi Stadium', `venue is "${config.venue}"`),
+        expect(config.city === 'Inglewood, CA', `city is "${config.city}"`),
+        expect(config.team1 && config.team2, 'a team name is missing'),
+        expect(valid && eastern({ dateStyle: 'full' }) === config.date, 'kickoff does not match date'),
+        expect(valid && eastern({ timeStyle: 'short' }).replace(/\s/g, ' ') + ' ET' === config.kickoffTime, 'kickoff does not match kickoffTime')
+    ]);
+}
+
+// --- Archive ---
+const archiveFile = 'data/archive/2026_lx.js';
+try {
+    const { ARCHIVE_2026_LX: archive } = load([archiveFile], ['ARCHIVE_2026_LX']);
+    check('archive has 100 sold squares and drawn numbers', [
+        expect(archive.squares.length === 100 && archive.squares.every(Boolean), 'not all 100 squares are filled'),
+        expect(isDigits(archive.numbers.team1) && isDigits(archive.numbers.team2), 'numbers are not 0-9 once each'),
+        ...nameProblems(archive.squares, archiveFile),
+        ...scoreProblems(archive.scores)
+    ]);
+} catch (e) {
+    check('archive has 100 sold squares and drawn numbers', e.message);
+}
+
+// --- Shared code: names, draw, winners ---
+try {
+    const context = vm.createContext({ crypto: webcrypto });
+    vm.runInContext(read('assets/squares.js'), context);
+    const run = code => vm.runInContext(code, context);
+    const names = {
+        'John Smith': 'John S', 'Mary Ann Smith': 'Mary Ann S', 'John S': 'John S', 'John S.': 'John S.',
+        '  john   smith ': 'john S', 'Smith, John': 'John S', 'John Smith Jr.': 'John S',
+        'John Smith 555-1234': 'John S', "Pat O'Brien": 'Pat O', 'Madonna': 'Madonna', '': ''
+    };
+    check('names are shortened correctly', Object.entries(names).map(([full, short]) => {
+        const got = run(`Squares.shortenName(${JSON.stringify(full)})`);
+        return expect(got === short, `"${full}" became "${got}", expected "${short}"`);
+    }));
+    check('the draw always gives 0-9 once each',
+        expect(Array.from({ length: 500 }, () => [...run('Squares.shuffleDigits()')]).every(isDigits), 'bad shuffle'));
+
+    const results = run(`JSON.stringify(Squares.quarterResults(
+        { team1: [5,0,3,1,4,9,7,2,8,6], team2: [6,0,4,7,9,5,1,8,2,3] },
+        { q1: { team1: 7, team2: 3 }, half: { team1: 10, team2: 16 }, q3: { team1: 10, team2: null }, final: { team1: null, team2: null } }
+    ).map(r => r.index))`);
+    const undrawn = run(`JSON.stringify(Squares.quarterResults(
+        { team1: Array(10).fill(null), team2: Array(10).fill(null) },
+        Object.fromEntries(Squares.QUARTERS.map(q => [q.key, { team1: 7, team2: 3 }]))
+    ).map(r => r.index))`);
+    check('winning squares are found correctly', [
+        expect(results === '[96,1,null,null]', `got ${results}`),
+        expect(undrawn === '[null,null,null,null]', `winners shown before the draw: ${undrawn}`)
+    ]);
+} catch (e) {
+    check('shared code runs', e.message);
+}
+
+// --- Pages and docs ---
+function listFiles(dir = '') {
+    return readdirSync(join(root, dir)).flatMap(name => {
+        if (name.startsWith('.') || name === 'node_modules') return [];
+        const path = join(dir, name);
+        return statSync(join(root, path)).isDirectory() ? listFiles(path) : [path];
+    });
+}
+const files = listFiles().filter(f => /\.(html|js|css|md|csv)$/.test(f));
+const pages = files.filter(f => f.endsWith('.html'));
+
+const findText = (list, pattern) => list.flatMap(file => read(file).split('\n')
+    .flatMap((line, i) => pattern.test(line) ? [`${file}:${i + 1}: ${line.trim().slice(0, 100)}`] : []));
+
+check('no mention of CFP or 10U', findText(files, /cfp|college football|\b10-?U\b/i));
+check('no stale event text', findText(files, /New Orleans|2026 Spring/i));
+check('pages do not hardcode game details',
+    findText(pages, /\$\d|LXI\b|SoFi|Inglewood|February|6:30|(AFC|NFC) Champion|@RyanDarling|4387/));
+check('pages allow pinch zoom', findText(pages, /maximum-scale|user-scalable/i));
+
+const scripts = files.filter(f => f.endsWith('.js')).map(f => [f, read(f)]);
+pages.forEach(page => {
+    [...read(page).matchAll(/<script(?![^>]*\ssrc=)[^>]*>([\s\S]*?)<\/script>/gi)]
+        .forEach((m, i) => scripts.push([`${page} inline script ${i + 1}`, m[1]]));
+});
+check(`no JavaScript syntax errors (${scripts.length} scripts)`, scripts.map(([name, code]) => {
+    try { new vm.Script(code, { filename: name }); return null; } catch (e) { return `${name}: ${e.message}`; }
+}));
+
+check('links are relative and point to real files', pages.flatMap(page =>
+    [...read(page).matchAll(/(?:\s(?:href|src)="|url=|load\(')([^"'#?]+)/g)].map(m => m[1]).map(target => {
+        if (/^[a-z]+:|^\//i.test(target)) return `${page}: ${target} is not relative`;
+        const path = join(root, dirname(page), target);
+        return expect(existsSync(path), `${page}: ${relative(root, path)} does not exist`);
+    })));
+
+console.log(failures ? `\n${failures} check(s) failed.` : '\nAll checks passed.');
+process.exit(failures ? 1 : 0);

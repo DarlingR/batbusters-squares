@@ -1,31 +1,49 @@
-// Super Bowl LX Squares Data
-// Update this file when payments come in
+// Super Bowl LXI squares: the one data file every page reads.
+// Update it when payments come in, when numbers are drawn, and as scores are final.
+// admin.html writes the SQUARES, NUMBERS and SCORES blocks for you to paste here.
 
 const SUPERBOWL_CONFIG = {
-    event: "Super Bowl LX",
-    team1: "New England Patriots",
-    team2: "Seattle Seahawks",
-    date: "February 8, 2026",
-    pricePerSquare: 20
+    event: "Super Bowl LXI",
+    team1: "AFC Champion",                  // across the top (columns)
+    team2: "NFC Champion",                  // down the side (rows)
+    date: "Sunday, February 14, 2027",
+    kickoffTime: "6:30 PM ET",
+    kickoff: "2027-02-14T18:30:00-05:00",   // used by the countdown; keep in step with the two lines above
+    venue: "SoFi Stadium",
+    city: "Inglewood, CA",
+    fundraiser: "Batbusters 2015 12U",
+    season: "2027 Spring Season",
+    pricePerSquare: 20,
+    teamShare: 0.5,                         // half of the pot goes to the team, half to prizes
+    payouts: { q1: 100, half: 200, q3: 200, final: 500 },
+    payment: { venmo: "@RyanDarling", last4: "4387", memo: "NFL" }
 };
 
-// Squares array: null = available, "Name" = taken
-// Index 0-99 maps to the grid (row * 10 + col)
+// null = open, "First L" = sold (first name + last initial only, never a full last name)
+// Square number = position + 1; position = row * 10 + column
 const SUPERBOWL_SQUARES = [
-    "Willis G", "Will G", "Monica B", "Shannon D", "Pauly P", "Terri D", "Susan M", "Pauly P", "Kathy V", "Cassie S",  // Row 0
-    "Liz M", "Vivian D", "Paul L", "Josh B", "Derek S", "Selina S", "Derek S", "Gail B", "Vivian D", "Will G",  // Row 1
-    "Patricia B", "Will G", "Ryann B", "Crystal V", "Brittany Q", "Clinton S", "Ryann B", "David P", "Emily M", "Monica B",  // Row 2
-    "Alyssa A", "Brandon E", "Vivian D", "Mike L", "David P", "Michelle L", "Will G", "Pauly P", "Patricia B", "Anthony F",  // Row 3
-    "Brittany Q", "Dayna K", "Gail B", "Michelle C", "James R", "Brad A", "Paul L", "James R", "Vivian D", "Brad P",  // Row 4
-    "Aaron S", "Liz M", "Christine C", "Selina S", "Dakota N", "Willis G", "Patrick W", "Reginald E", "Christy Q", "Vivian D",  // Row 5
-    "David P", "Brandon E", "Thomas T", "Cheryl K", "Cassie S", "David P", "Terri D", "Steve M", "Terri D", "Patricia B",  // Row 6
-    "Dawn H", "Reginald E", "Will G", "Joan B", "Patricia B", "Vivian D", "Michelle C", "Christine C", "Michelle L", "Willis G",  // Row 7
-    "Cassidy V", "Derek S", "Tony P", "Terri D", "Michelle L", "David P", "Reginald E", "Shannon D", "Dakota N", "Reginald E",  // Row 8
-    "Matt M", "Briana T", "Will G", "Reginald E", "Derek S", "Derek S", "Tony P", "Willis G", "Crystal V", "Michelle C"   // Row 9
+    null, null, null, null, null, null, null, null, null, null,  // Row 0 (squares 1-10)
+    null, null, null, null, null, null, null, null, null, null,  // Row 1 (squares 11-20)
+    null, null, null, null, null, null, null, null, null, null,  // Row 2 (squares 21-30)
+    null, null, null, null, null, null, null, null, null, null,  // Row 3 (squares 31-40)
+    null, null, null, null, null, null, null, null, null, null,  // Row 4 (squares 41-50)
+    null, null, null, null, null, null, null, null, null, null,  // Row 5 (squares 51-60)
+    null, null, null, null, null, null, null, null, null, null,  // Row 6 (squares 61-70)
+    null, null, null, null, null, null, null, null, null, null,  // Row 7 (squares 71-80)
+    null, null, null, null, null, null, null, null, null, null,  // Row 8 (squares 81-90)
+    null, null, null, null, null, null, null, null, null, null  // Row 9 (squares 91-100)
 ];
 
-// Random numbers drawn - assigned to grid positions
+// All null until the draw, then the digits 0-9 in drawn order
 const SUPERBOWL_NUMBERS = {
-    team1: [5, 0, 3, 1, 4, 9, 7, 2, 8, 6], // columns 0-9 (Patriots/AFC)
-    team2: [6, 0, 4, 7, 9, 5, 1, 8, 2, 3]  // rows 0-9 (Seahawks/NFC)
+    team1: [null, null, null, null, null, null, null, null, null, null], // columns, left to right
+    team2: [null, null, null, null, null, null, null, null, null, null]  // rows, top to bottom
+};
+
+// Total score at the end of each quarter (final includes overtime); null = not played yet
+const SUPERBOWL_SCORES = {
+    q1:    { team1: null, team2: null },
+    half:  { team1: null, team2: null },
+    q3:    { team1: null, team2: null },
+    final: { team1: null, team2: null }
 };

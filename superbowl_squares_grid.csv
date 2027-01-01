@@ -1,6 +1,6 @@
-Batbusters 2015 10U - Super Bowl LX Squares
+Batbusters 2015 12U - Super Bowl LXI Squares
 "Price: $20/square | Total Pot: $2,000 | Team Fundraiser: $1,000 | Prize Pool: $1,000"
-"Payouts: Q1 $100 | Q2 $200 | Q3 $200 | Q4 $500"
+"Payouts: Q1 $100 | Halftime $200 | Q3 $200 | Final $500"
 
 AFC CHAMPION (TBD) →,0,1,2,3,4,5,6,7,8,9
 NFC CHAMPION (TBD) ↓,,,,,,,,,,
@@ -16,7 +16,7 @@ NFC CHAMPION (TBD) ↓,,,,,,,,,,
 9,,,,,,,,,,
 
 PARTICIPANT TRACKER
-Square #,Name,Email/Phone,Paid,Date
+Square #,Name (first + last initial),Email/Phone,Paid,Date
 1,,,,
 2,,,,
 3,,,,
@@ -120,10 +120,10 @@ Square #,Name,Email/Phone,Paid,Date
 
 QUARTER WINNERS
 Quarter,Score,Winning Square (AFC-NFC),Winner Name,Prize
-Q1,,-,,,$100
-Q2,,-,,,$200
-Q3,,-,,,$500
-Q4/Final,,-,,,$500
+Q1,,-,,$100
+Halftime,,-,,$200
+Q3,,-,,$200
+Final (incl. overtime),,-,,$500
 
 RANDOM NUMBER ASSIGNMENT (Fill after all squares sold)
 AFC (Columns): 0=__ 1=__ 2=__ 3=__ 4=__ 5=__ 6=__ 7=__ 8=__ 9=__
