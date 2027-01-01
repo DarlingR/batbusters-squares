@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Super Bowl LX Board (Archive) - Batbusters</title>
+    <style>
+        body { font-family: system-ui, sans-serif; margin: 16px; color: #2b1a1d; }
+        h1 { color: #4f0012; }
+        .scroll { overflow-x: auto; }
+        table { border-collapse: collapse; }
+        th, td { border: 1px solid #ccc; min-width: 56px; height: 44px; text-align: center; font-size: 12px; }
+        th { background: #4f0012; color: #fff; font-size: 16px; }
+    </style>
+</head>
+<body>
+    <h1 id="title"></h1>
+    <p id="matchup"></p>
+    <div class="scroll"><table id="grid"></table></div>
+    <p>Quarter scores were not saved for this game, so quarter winners are not shown.</p>
+
+    <script src="data/archive/2026_lx.js"></script>
+    <script>
+        const { config, squares, numbers } = ARCHIVE_2026_LX;
+        document.getElementById('title').textContent = config.event + ' board';
+        document.getElementById('matchup').textContent =
+            config.date + '. Columns: ' + config.team1 + '. Rows: ' + config.team2 + '.';
+        const grid = document.getElementById('grid');
+        const add = (row, tag, text) => {
+            const cell = document.createElement(tag);
+            cell.textContent = text;
+            row.appendChild(cell);
+        };
+        const head = grid.insertRow();
+        add(head, 'th', '');
+        numbers.team1.forEach(n => add(head, 'th', n));
+        numbers.team2.forEach((n, r) => {
+            const row = grid.insertRow();
+            add(row, 'th', n);
+            squares.slice(r * 10, r * 10 + 10).forEach(name => add(row, 'td', name));
+        });
+    </script>
+</body>
+</html>
