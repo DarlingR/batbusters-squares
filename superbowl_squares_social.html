@@ -4,83 +4,148 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Share Image - Batbusters Super Bowl Squares</title>
+    <meta name="theme-color" content="#120c0d">
+    <link rel="icon" type="image/png" href="assets/brand/favicon.png">
+    <link rel="apple-touch-icon" href="assets/brand/favicon.png">
     <link rel="stylesheet" href="assets/site.css">
 </head>
 <body>
-    <main>
+    <header class="site-header">
+        <img src="assets/brand/wordmark.png" alt="Batbusters" class="logo small" width="1280" height="543">
         <h1>Share image</h1>
+    </header>
+    <div class="seam"></div>
+
+    <main>
         <p>Square image for Facebook and Instagram. On an iPhone, you can also press and hold it to save to Photos.</p>
         <img id="share" class="share-image" alt="" width="1080" height="1080">
-        <a class="button" id="download" download="batbusters-squares.png">Download image</a>
-        <a class="button quiet" href="index.html">Back to the board</a>
+        <div class="share-actions">
+            <a class="button" id="download" download="batbusters-squares.png">Download image</a>
+            <a class="button quiet" href="index.html">Back to the board</a>
+        </div>
     </main>
+
+    <footer class="site-footer">
+        <p class="tagline">Outwork <span aria-hidden="true">◆</span> Outplay <span aria-hidden="true">◆</span> Outlast</p>
+    </footer>
 
     <script src="assets/squares.js"></script>
     <script>
         // Draws the image from the data file, with no outside libraries.
-        function drawShareImage(config, openCount, logo) {
+        // art: { wordmark, b, ball } images, or null to draw the name as text.
+        function drawShareImage(config, openCount, art) {
             const canvas = document.createElement('canvas');
             canvas.width = canvas.height = 1080;
             const ctx = canvas.getContext('2d');
             const { money } = Squares;
             const { prizes } = Squares.totals(config);
-            const maroon = '#4f0012', gold = '#e3b23c', white = '#ffffff';
+            const black = '#120c0d', panel = '#1e1517', maroon = '#4f0012', red = '#8c0000',
+                crimson = '#c8141f', yellow = '#f2e03a', white = '#ffffff', muted = '#cdc3c5';
+            const display = 'Oswald, "Arial Narrow", Impact, sans-serif';
+            const body = 'Montserrat, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
 
-            const box = (x, y, w, h, color) => { ctx.fillStyle = color; ctx.fillRect(x, y, w, h); };
+            const shape = (points, color) => {
+                ctx.fillStyle = color;
+                ctx.beginPath();
+                points.forEach(([x, y]) => ctx.lineTo(x, y));
+                ctx.fill();
+            };
+            // A box leaning to the right, like the panels on the team flyers.
+            const slant = (x, y, w, h, color, lean = h * 0.16) =>
+                shape([[x + lean, y], [x + w + lean, y], [x + w - lean, y + h], [x - lean, y + h]], color);
             // Shrinks text to fit, so longer team or venue names never run off the edge.
-            const text = (str, x, y, size, color, weight = 700, maxWidth = 960) => {
+            const text = (str, x, y, size, color, font = 'italic 700', maxWidth = 960, family = display) => {
                 do {
-                    ctx.font = weight + ' ' + size + 'px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+                    ctx.font = font + ' ' + size + 'px ' + family;
                 } while (ctx.measureText(str).width > maxWidth && --size > 12);
                 ctx.fillStyle = color;
                 ctx.textAlign = 'center';
                 ctx.fillText(str, x, y);
             };
 
-            box(0, 0, 1080, 1080, maroon);
-
-            // Team band
-            box(0, 0, 1080, 250, white);
-            if (logo) ctx.drawImage(logo, 325, 18, 430, 430 * logo.naturalHeight / logo.naturalWidth);
-            else text('Batbusters', 540, 150, 110, maroon, 800);
-            text(config.fundraiser + ' fundraiser', 540, 238, 28, maroon, 600);
-
-            // Softball seam
-            box(0, 250, 1080, 34, gold);
-            ctx.strokeStyle = '#a3142f';
-            ctx.lineWidth = 4;
-            ctx.lineCap = 'round';
+            // Background: near-black with a maroon glow, fine diagonal lines and red corner bars
+            ctx.fillStyle = black;
+            ctx.fillRect(0, 0, 1080, 1080);
+            const glow = ctx.createRadialGradient(540, 120, 0, 540, 120, 820);
+            glow.addColorStop(0, '#4a0c16');
+            glow.addColorStop(1, 'rgba(74, 12, 22, 0)');
+            ctx.fillStyle = glow;
+            ctx.fillRect(0, 0, 1080, 1080);
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.025)';
+            ctx.lineWidth = 1.5;
             ctx.beginPath();
-            ctx.moveTo(0, 267);
-            ctx.lineTo(1080, 267);
-            for (let x = 14; x < 1080; x += 36) { ctx.moveTo(x, 257); ctx.lineTo(x + 9, 267); ctx.lineTo(x, 277); }
+            for (let x = 0; x < 1600; x += 11) { ctx.moveTo(x, 0); ctx.lineTo(x - 504, 1080); }
             ctx.stroke();
+            [[-120, 210, 300], [115, 34, 300], [1010, 34, 340], [1070, 210, 340]].forEach(([x, w, h]) =>
+                shape([[x, 0], [x + w, 0], [x + w - h * 0.4, h], [x - h * 0.4, h]], red));
 
-            text(config.event + ' Squares', 540, 392, 90, white, 800);
-            text(config.team1 + ' vs ' + config.team2, 540, 452, 40, gold);
-            text(config.date + ', ' + config.kickoffTime, 540, 508, 34, white, 500);
-            text(config.venue + ', ' + config.city, 540, 552, 34, white, 500);
+            // Wordmark with the white outline it needs on black
+            if (art) {
+                const w = 600, h = w * art.wordmark.naturalHeight / art.wordmark.naturalWidth, x = 240, y = 26;
+                const outline = document.createElement('canvas');
+                outline.width = outline.height = 1080;
+                const o = outline.getContext('2d');
+                for (let a = 0; a < 32; a++) {
+                    o.drawImage(art.wordmark, x + 5 * Math.cos(a * Math.PI / 16), y + 5 * Math.sin(a * Math.PI / 16), w, h);
+                }
+                o.globalCompositeOperation = 'source-in';
+                o.fillStyle = white;
+                o.fillRect(0, 0, 1080, 1080);
+                ctx.drawImage(outline, 0, 0);
+                ctx.drawImage(art.wordmark, x, y, w, h);
+                ctx.drawImage(art.ball, 838, 176, 140, 140);
+                ctx.drawImage(art.b, 871, 208, 75, 75);
+            } else {
+                text('BATBUSTERS', 540, 210, 150, white);
+            }
+
+            const fundraiser = (config.fundraiser + ' fundraiser').toUpperCase();
+            text(fundraiser, 540, 332, 32, white, '500', 560);
+            const half = ctx.measureText(fundraiser).width / 2 + 22;
+            ctx.fillStyle = crimson;
+            ctx.fillRect(540 - half - 90, 319, 90, 4);
+            ctx.fillRect(540 + half, 319, 90, 4);
+
+            // Title with a brush-stroke underline
+            const title = (config.event + ' Squares').toUpperCase();
+            text(title, 545, 447, 106, red);
+            text(title, 540, 442, 106, white);
+            shape([[200, 482], [420, 470], [880, 464], [850, 469], [872, 471], [560, 476], [300, 487], [330, 481], [206, 489], [236, 483]], crimson);
+
+            text((config.team1 + ' vs ' + config.team2).toUpperCase(), 540, 536, 42, yellow, '600');
+            text(config.date + ', ' + config.kickoffTime, 540, 580, 30, white, '600', 960, body);
+            text(config.venue + ', ' + config.city, 540, 618, 30, white, '600', 960, body);
 
             // Price, prizes, squares left
             [[money(config.pricePerSquare), 'per square'], [money(prizes), 'in prizes'], [String(openCount), 'squares open']]
                 .forEach(([value, label], i) => {
-                    text(value, 200 + i * 340, 668, 84, gold, 800, 320);
-                    text(label, 200 + i * 340, 712, 30, white, 500, 320);
+                    const x = 62 + i * 325;
+                    slant(x + 8, 646, 305, 120, crimson);
+                    slant(x, 646, 305, 120, panel);
+                    text(value, x + 152, 720, 74, white, 'italic 700', 260);
+                    text(label.toUpperCase(), x + 148, 754, 25, muted, '500', 260);
                 });
 
             // Payouts
             Squares.QUARTERS.forEach(({ key, label }, i) => {
-                const x = 60 + i * 245;
-                box(x, 752, 225, 124, white);
-                text(label, x + 112, 794, 28, maroon, 600, 205);
-                text(money(config.payouts[key]), x + 112, 854, 54, maroon, 800, 205);
+                const x = 62 + i * 244;
+                slant(x, 784, 224, 104, white);
+                text(label.toUpperCase(), x + 114, 818, 25, maroon, '600', 190);
+                text(money(config.payouts[key]), x + 110, 873, 52, red, 'italic 700', 190);
             });
 
-            // How to pay
-            box(0, 910, 1080, 170, gold);
-            text('Venmo ' + config.payment.venmo, 540, 974, 54, maroon, 800);
-            text('Last 4: ' + config.payment.last4 + '. Memo: "' + config.payment.memo + '" + square numbers', 540, 1016, 29, maroon, 600);
-            text(config.teamShare * 100 + '% supports our ' + config.season, 540, 1056, 29, maroon, 600);
+            // How to pay, on a slanted red band
+            shape([[0, 924], [1080, 900], [1080, 1080], [0, 1080]], white);
+            shape([[0, 930], [1080, 906], [1080, 1080], [0, 1080]], red);
+            text('Venmo ' + config.payment.venmo, 540, 969, 50, yellow);
+            text('Last 4: ' + config.payment.last4 + '. Memo: "' + config.payment.memo + '" + square numbers', 540, 1002, 25, white, '600', 960, body);
+            text(config.teamShare * 100 + '% supports our ' + config.season, 540, 1032, 25, white, '600', 960, body);
+
+            // Tagline
+            ctx.fillStyle = black;
+            ctx.fillRect(0, 1044, 1080, 36);
+            ['OUTWORK', 'OUTPLAY', 'OUTLAST'].forEach((word, i) => text(word, 340 + i * 200, 1071, 24, white));
+            [440, 640].forEach(x => shape([[x, 1055], [x + 7, 1062], [x, 1069], [x - 7, 1062]], crimson));
             return canvas;
         }
 
@@ -88,10 +153,10 @@
             const config = SUPERBOWL_CONFIG;
             const openCount = SUPERBOWL_SQUARES.filter(s => s === null).length;
 
-            const show = logo => {
+            const show = art => {
                 let url;
                 try {
-                    url = drawShareImage(config, openCount, logo).toDataURL('image/png');
+                    url = drawShareImage(config, openCount, art).toDataURL('image/png');
                 } catch (e) {
                     // Opened straight from a folder, browsers block exporting the logo: use text instead.
                     url = drawShareImage(config, openCount, null).toDataURL('image/png');
@@ -102,10 +167,21 @@
                     ' per square. Venmo ' + config.payment.venmo + '.';
                 document.getElementById('download').href = url;
             };
-            const logo = new Image();
-            logo.onload = () => show(logo);
-            logo.onerror = () => show(null);
-            logo.src = 'BBLogo.png';
+            const loadImage = src => new Promise((resolve, reject) => {
+                const image = new Image();
+                image.onload = () => resolve(image);
+                image.onerror = reject;
+                image.src = src;
+            });
+            const art = Promise.all(['wordmark.png', 'b-logo.png', 'softball.svg'].map(name => loadImage('assets/brand/' + name)))
+                .then(([wordmark, b, ball]) => ({ wordmark, b, ball }), () => null);
+            // Canvas text needs the fonts loaded first. Without them (or after 3 seconds) it uses system fonts.
+            const fonts = Promise.race([
+                Promise.all(['italic 700 40px Oswald', '600 40px Oswald', '500 40px Oswald', '600 40px Montserrat']
+                    .map(font => document.fonts.load(font))).catch(() => null),
+                new Promise(resolve => setTimeout(resolve, 3000))
+            ]);
+            Promise.all([art, fonts]).then(([images]) => show(images));
         });
     </script>
 </body>

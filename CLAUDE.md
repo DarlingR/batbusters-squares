@@ -18,7 +18,8 @@ Static HTML/CSS/JavaScript site for the Batbusters 2015 12U softball team's Supe
 
 ### Shared code (`assets/`)
 - `squares.js` - data loading, name shortening, number draw, winner logic, board rendering
-- `site.css` - all styles
+- `site.css` - all styles: near-black, maroon and red, Oswald headings, Montserrat text (Google Fonts)
+- `brand/` - logos. `wordmark.png` and `b-logo.png` are dark red, so give them a white outline or a light/yellow surface on dark backgrounds
 
 ### Pages
 - `index.html` - main page: board, payouts and winners, how to pay, rules

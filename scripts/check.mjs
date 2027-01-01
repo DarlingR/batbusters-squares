@@ -174,6 +174,19 @@ check('pages do not hardcode game details',
     findText(pages, /\$\d|LXI\b|SoFi|Inglewood|February|6:30|(AFC|NFC) Champion|@RyanDarling|4387/));
 check('pages allow pinch zoom', findText(pages, /maximum-scale|user-scalable/i));
 
+check('pages carry the Batbusters branding', pages.flatMap(page => {
+    const html = read(page);
+    return [
+        expect(html.includes('assets/site.css'), `${page}: does not use assets/site.css`),
+        expect(html.includes('src="assets/brand/wordmark.png" alt="Batbusters"'), `${page}: no wordmark`),
+        expect(/<link rel="icon"[^>]*href="assets\/brand\/favicon\.png"/.test(html), `${page}: no favicon`),
+        expect(/class="tagline">Outwork .*Outplay .*Outlast</.test(html), `${page}: no tagline`)
+    ];
+}));
+check('brand images used by styles and the share image exist',
+    ['wordmark.png', 'b-logo.png', 'softball.svg', 'favicon.png'].map(name =>
+        expect(existsSync(join(root, 'assets/brand', name)), `assets/brand/${name} is missing`)));
+
 const scripts = files.filter(f => f.endsWith('.js')).map(f => [f, read(f)]);
 pages.forEach(page => {
     [...read(page).matchAll(/<script(?![^>]*\ssrc=)[^>]*>([\s\S]*?)<\/script>/gi)]
