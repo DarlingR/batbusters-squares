@@ -177,16 +177,37 @@ check('pages allow pinch zoom', findText(pages, /maximum-scale|user-scalable/i))
 check('pages carry the Batbusters branding', pages.flatMap(page => {
     const html = read(page);
     return [
-        expect(html.includes('assets/site.css'), `${page}: does not use assets/site.css`),
-        expect(html.includes('src="assets/brand/wordmark.png" alt="Batbusters"'), `${page}: no wordmark`),
-        expect(html.includes('<p class="hero">Batbusters</p>'), `${page}: no block title`),
-        expect(/<link rel="icon"[^>]*href="assets\/brand\/favicon\.png"/.test(html), `${page}: no favicon`),
+        expect(/<link rel="stylesheet" href="assets\/site\.css[?"]/.test(html), `${page}: does not use assets/site.css`),
+        expect(/<header class="site-header[^>]*>\s*<img src="assets\/brand\/wordmark\.png\?v=[\w.-]+" alt="Batbusters" class="hero"/.test(html),
+            `${page}: the header does not start with the wordmark image hero`),
+        expect(!/<(?!img\b)\w+[^>]*class="[^"]*\bhero\b/.test(html), `${page}: the hero must be the wordmark image, not text`),
+        expect(/<link rel="icon"[^>]*href="assets\/brand\/favicon\.png[?"]/.test(html), `${page}: no favicon`),
+        expect(/<link rel="apple-touch-icon"[^>]*href="assets\/brand\/favicon\.png[?"]/.test(html), `${page}: no apple-touch-icon`),
         expect(/class="tagline">Outwork .*Outplay .*Outlast</.test(html), `${page}: no tagline`)
     ];
 }));
 check('brand images used by styles and the share image exist',
     ['wordmark.png', 'b-logo.png', 'softball.svg', 'favicon.png'].map(name =>
         expect(existsSync(join(root, 'assets/brand', name)), `assets/brand/${name} is missing`)));
+
+// Browsers keep old copies of assets, so every local asset link needs ?v=<version>, the same one everywhere.
+// Data files opened with Squares.load() are the exception: it adds ?v=<current time> itself.
+const assetLinks = [...pages, ...files.filter(f => f.endsWith('.css'))].flatMap(file => {
+    const source = read(file).replace(/Squares\.load\(\s*(['"`])data\/[^'"`?]+\.js\1/g, '');
+    return [
+        /\b(?:href|src|poster|content)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'>]+))/gi,  // attributes
+        /url\(\s*["']?([^"')]+)/gi, /@import\s+["']([^"']+)/gi,                       // styles
+        /["'`]((?:\.\/)?(?:assets|data)\/[^"'`]*)["'`]/g                             // paths inside scripts
+    ].flatMap(pattern => [...source.matchAll(pattern)].map(m => m[1] ?? m[2] ?? m[3]))
+        .filter(link => !/^(?:[a-z]+:|\/\/)/i.test(link) && /\.(?:css|js|png|jpe?g|svg|ico|gif|webp)(?:[?#]|$)/i.test(link))
+        .map(link => ({ file, link, version: link.match(/\?v=([\w.-]+)$/)?.[1] }));
+});
+const versions = [...new Set(assetLinks.map(a => a.version).filter(Boolean))];
+check(`local asset links have a version (${versions.join(', ')})`, [
+    ...new Set(assetLinks.filter(a => !a.version).map(a => `${a.file}: ${a.link} has no ?v=`)),
+    expect(versions.length === 1, `expected one version everywhere, found: ${versions.join(', ') || 'none'}`),
+    expect(/script\.src = src \+ '\?v=' \+ Date\.now\(\)/.test(read('assets/squares.js')), 'Squares.load() no longer adds ?v= to data files')
+]);
 
 const scripts = files.filter(f => f.endsWith('.js')).map(f => [f, read(f)]);
 pages.forEach(page => {

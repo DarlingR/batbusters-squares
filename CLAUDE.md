@@ -18,7 +18,7 @@ Static HTML/CSS/JavaScript site for the Batbusters 2015 12U softball team's Supe
 
 ### Shared code (`assets/`)
 - `squares.js` - data loading, name shortening, number draw, winner logic, board rendering
-- `site.css` - all styles, matched to the generated share image: block "BATBUSTERS" title, red corner bars, slanted stat panels and white payout tiles, yellow matchup and Venmo lines, Oswald headings, Montserrat text (Google Fonts)
+- `site.css` - all styles, matched to the generated share image: script wordmark hero (`.hero`, always the image, never text), red corner bars, slanted stat panels and white payout tiles, yellow matchup and Venmo lines, Oswald headings, Montserrat text (Google Fonts)
 - `brand/` - logos. `wordmark.png` and `b-logo.png` are dark red, so give them a white outline or a light/yellow surface on dark backgrounds
 
 ### Pages
@@ -35,6 +35,7 @@ Static HTML/CSS/JavaScript site for the Batbusters 2015 12U softball team's Supe
 - The final prize includes overtime. Unsold squares go to the team.
 - Use relative paths so branch previews work.
 - Render names as text, never as HTML.
+- Every local CSS, JS, image and icon link ends in `?v=<version>` (now `lxi3`). After changing any asset, change the version in every HTML file so phones load the new copy. `Squares.load()` versions the data files itself.
 
 ## Checking Changes
 

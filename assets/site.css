@@ -50,9 +50,13 @@ h1, h2, h3 { font-family: var(--display); font-weight: 700; font-style: italic; 
         url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='840 0 240 340'%3E%3Cpath fill='%238c0000' d='M1070 0h10v340H934zM1010 0h34L908 340h-34z'/%3E%3Cpath fill='%234f0012' d='M969 0h18L851 340h-18z'/%3E%3C/svg%3E") right top no-repeat;
     background-size: clamp(100px, 24vw, 260px) auto;
 }
-.hero, .site-header h1 { font-family: var(--display); font-weight: 700; font-style: italic; text-transform: uppercase; color: #fff; }
-.hero { font-size: min(16.2vw, 150px); line-height: 1.12; letter-spacing: -0.005em; }
-.site-header.compact .hero { font-size: min(14vw, 104px); }
+/* Script wordmark. It is dark red, so it needs a white outline to stand out on black. */
+.hero {
+    display: block; width: min(600px, 84vw); height: auto; margin: 0 auto;
+    filter: drop-shadow(2px 0 0 #fff) drop-shadow(-2px 0 0 #fff) drop-shadow(0 2px 0 #fff) drop-shadow(0 -2px 0 #fff)
+        drop-shadow(0 8px 12px rgba(0, 0, 0, 0.6));
+}
+.site-header.compact .hero { width: min(480px, 84vw); }
 .site-header .kicker {
     display: flex; align-items: center; justify-content: center; gap: 12px; margin-top: clamp(8px, 2vw, 18px);
     font-family: var(--display); font-weight: 500; font-size: clamp(1rem, 3vw, 1.5rem); line-height: 1.3; text-transform: uppercase; white-space: nowrap;
@@ -63,7 +67,7 @@ h1, h2, h3 { font-family: var(--display); font-weight: 700; font-style: italic; 
     content: ''; display: block; width: 66%; max-width: 560px; height: clamp(10px, 2vw, 16px); margin: 4px auto 10px;
     background: var(--crimson); -webkit-mask: var(--brush-shape) center / 100% 100% no-repeat; mask: var(--brush-shape) center / 100% 100% no-repeat;
 }
-.site-header p:not(.hero, .kicker, .matchup) { font-weight: 600; font-size: clamp(0.95rem, 2.4vw, 1.25rem); line-height: 1.5; text-wrap: balance; }
+.site-header p:not(.kicker, .matchup) { font-weight: 600; font-size: clamp(0.95rem, 2.4vw, 1.25rem); line-height: 1.5; text-wrap: balance; }
 .site-header .matchup {
     font-family: var(--display); font-weight: 600; font-size: clamp(1.2rem, 5.6vw, 2.3rem); line-height: 1.3;
     text-transform: uppercase; text-wrap: balance; color: var(--ball); margin-bottom: 4px;
@@ -166,14 +170,9 @@ main > .pay {
 .rules li::marker { font-family: var(--display); font-weight: 700; }
 .rules li + li { margin-top: 10px; }
 
-/* Footer: links, a small script wordmark, a red band, then the tagline on a black strip */
+/* Footer: links, a red band, then the tagline on a black strip */
 .site-footer { padding-top: 12px; text-align: center; }
 .site-footer a { margin: 0 12px; display: inline-block; padding: 8px 0; font-weight: 600; }
-/* The dark red wordmark needs a white outline on black. */
-.wordmark {
-    display: block; width: 132px; height: auto; margin: 14px auto 4px;
-    filter: drop-shadow(1px 0 0 #fff) drop-shadow(-1px 0 0 #fff) drop-shadow(0 1px 0 #fff) drop-shadow(0 -1px 0 #fff);
-}
 .tagline {
     position: relative; isolation: isolate; margin-top: 10px;
     padding: 56px 8px calc(12px + env(safe-area-inset-bottom)); background: linear-gradient(var(--red) 44px, var(--black) 0);
@@ -198,6 +197,8 @@ input { color-scheme: light; font: inherit; padding: 9px 12px; min-height: 44px;
 input::placeholder { color: #6d5a5d; opacity: 1; }
 
 /* Admin */
+.step { display: inline-block; min-width: 1.5em; margin: 0 0.3em 0 0.15em; text-align: center; transform: var(--slant); background: var(--crimson); font-style: normal; text-shadow: none; }
+.site-header p > .button { margin-top: 8px; }
 .row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin: 12px 4px; }
 .row input[type="text"] { flex: 1 1 220px; min-width: 0; }
 .export { width: 100%; height: 200px; margin-top: 10px; font: 0.8rem/1.45 ui-monospace, Menlo, Consolas, monospace; padding: 10px; border: 1px solid var(--panel-line); border-radius: 0; white-space: pre; background: #0a0607; color: #f3ecec; }
@@ -205,7 +206,8 @@ input::placeholder { color: #6d5a5d; opacity: 1; }
 .scores th, .scores td { padding: 5px 12px 5px 0; text-align: left; }
 .scores th { font-family: var(--display); font-weight: 600; text-transform: uppercase; }
 .scores input { width: 90px; }
-.notice { background: #2b2408; border: 1px solid var(--ball); border-left-width: 6px; padding: 12px 14px; }
+.notice { background: linear-gradient(115deg, var(--red), var(--maroon)); border-left: 6px solid #fff; padding: 12px 14px; }
+.notice strong { color: var(--ball); }
 #score-warning { color: var(--ball); font-weight: 600; }
 
 /* Share image */
