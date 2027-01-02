@@ -4,37 +4,42 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-This is a static HTML/CSS/JavaScript application for managing football squares fundraisers for the Batbusters 2015 10U softball team. It supports two concurrent pools: CFP National Championship and Super Bowl LX.
+Static HTML/CSS/JavaScript site for the Batbusters 2015 12U softball team's Super Bowl LXI squares fundraiser. No build step and no dependencies. Hosted on GitHub Pages from `main`.
 
 ## Architecture
 
-### Data Layer (`data/`)
-- `cfp_squares.js` - CFP Championship square ownership and configuration
-- `superbowl_squares.js` - Super Bowl square ownership and configuration
+### Data (`data/`)
+- `superbowl_squares.js` - the single source for the event. Pages must read values from here, never hardcode them.
+  - `SUPERBOWL_CONFIG` - event, teams, date, kickoff, venue, price, team share, payouts, payment details
+  - `SUPERBOWL_SQUARES` - 100 elements, index = row * 10 + col, null = open, string = owner. Square number = index + 1
+  - `SUPERBOWL_NUMBERS` - `team1` (columns) and `team2` (rows), all null until drawn
+  - `SUPERBOWL_SCORES` - `q1`, `half`, `q3`, `final`, each with total scores for `team1` and `team2`
+- `archive/2026_lx.js` - read-only record of the Super Bowl LX board. Do not edit.
 
-Each data file exports:
-- `*_CONFIG` object with event name, teams, date, and price per square
-- `*_SQUARES` array (100 elements, index = row * 10 + col, null = available, string = owner name)
-- `*_NUMBERS` object with team1/team2 arrays for random number assignment after all squares sold
+### Shared code (`assets/`)
+- `squares.js` - data loading, name shortening, number draw, winner logic, board rendering
+- `site.css` - all styles, matched to the generated share image: script wordmark hero (`.hero`, always the image, never text), red corner bars, slanted stat panels and white payout tiles, yellow matchup and Venmo lines, Oswald headings, Montserrat text (Google Fonts)
+- `brand/` - logos. `wordmark.png` is the exact team logo: never change the file, and never add an outline, shadow, filter or other effect to it on a page. It and `b-logo.png` are dark red, so put them on a light/yellow surface. In page headers that is the off-white slanted `.logo-panel`. (The generated share image draws its own white outline.)
 
-### Public-Facing Pages
-- `cfp_championship_flyer.html` - CFP promotional flyer with live grid status
-- `superbowl_squares_flyer.html` - Super Bowl promotional flyer with live grid status
-- `superbowl_squares.html` - Detailed Super Bowl squares page with rules explanation
+### Pages
+- `index.html` - main page: board, payouts and winners, how to pay, rules
+- `superbowl_squares_social.html` - 1080x1080 share image drawn on a canvas
+- `admin.html` - assign squares, draw numbers, enter scores; exports blocks to paste into the data file
+- `archive.html` - Super Bowl LX board
+- `superbowl_squares.html`, `superbowl_squares_flyer.html`, `superbowl_final_grid.html` - redirects to `index.html`
 
-### Admin Interface
-- `admin.html` - Tabbed interface for managing both CFP and Super Bowl grids
-  - Click squares to assign/remove owners (requires name input first)
-  - Exports updated `*_SQUARES` array for manual copy to data files
-  - Tracks sold count and collected revenue
+## Rules to Keep
 
-## Workflow for Updating Squares
+- Privacy: owners are stored and shown as first name + last initial only, in commit messages too.
+- Winning square: column = index of team1's last digit in `numbers.team1`, row = index of team2's last digit in `numbers.team2`.
+- The final prize includes overtime. Unsold squares go to the team.
+- Use relative paths so branch previews work.
+- Render names as text, never as HTML.
+- Every local CSS, JS, image and icon link ends in `?v=<version>` (now `lxi4`). After changing any asset, change the version in every HTML file so phones load the new copy. `Squares.load()` versions the data files itself.
 
-1. Open `admin.html` in browser
-2. Enter buyer's name, click square(s) to assign
-3. Copy exported JavaScript from textarea
-4. Replace the corresponding array in `data/cfp_squares.js` or `data/superbowl_squares.js`
-5. Deploy updated files to static hosting
+## Checking Changes
+
+Run `node scripts/check.mjs` before committing. It validates the data, archive, pages, links and script syntax.
 
 ## Key Constants
 

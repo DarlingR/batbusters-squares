@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Batbusters Super Bowl Squares</title>
+    <meta name="description" content="Pick your squares and support Batbusters 12U softball.">
+    <meta property="og:title" content="Batbusters Super Bowl Squares">
+    <meta property="og:description" content="Pick your squares and support Batbusters 12U softball.">
+    <meta property="og:type" content="website">
+    <meta name="theme-color" content="#120c0d">
+    <link rel="icon" type="image/png" href="assets/brand/favicon.png?v=lxi4">
+    <link rel="apple-touch-icon" href="assets/brand/favicon.png?v=lxi4">
+    <link rel="stylesheet" href="assets/site.css?v=lxi4">
+</head>
+<body>
+    <header class="site-header">
+        <div class="logo-panel"><img src="assets/brand/wordmark.png?v=lxi4" alt="Batbusters" class="hero" width="1280" height="543"></div>
+        <p class="kicker" id="fundraiser">12U Travel Softball</p>
+        <h1 id="title">Super Bowl Squares</h1>
+        <p class="matchup" id="matchup"></p>
+        <p id="when"></p>
+        <p id="where"></p>
+    </header>
+
+    <main>
+        <section aria-label="At a glance">
+            <dl class="facts stats">
+                <div><dt>Per square</dt><dd id="price"></dd></div>
+                <div><dt>In prizes</dt><dd id="prizes"></dd></div>
+                <div><dt>Squares open</dt><dd id="open-count"></dd></div>
+                <div class="countdown"><dt>Kickoff in</dt><dd id="countdown"></dd></div>
+            </dl>
+        </section>
+
+        <section>
+            <h2>Payouts and winners</h2>
+            <ul class="quarters" id="quarters"></ul>
+        </section>
+
+        <section>
+            <h2>The board</h2>
+            <p class="note">Tap a square for details. On a phone, swipe sideways to see every column.</p>
+            <div id="board"></div>
+        </section>
+
+        <section class="pay">
+            <h2>How to pay</h2>
+            <p>Pick your open squares, then send <span id="pay-price"></span> for each one on Venmo.</p>
+            <p class="venmo">Venmo <span id="venmo"></span></p>
+            <p id="pay-note"></p>
+            <p id="support"></p>
+        </section>
+
+        <section>
+            <h2>Rules</h2>
+            <ol class="rules" id="rules"></ol>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <a href="superbowl_squares_social.html">Share image</a>
+        <a href="archive.html">Last year's board</a>
+        <p class="tagline">Outwork <span aria-hidden="true">◆</span> Outplay <span aria-hidden="true">◆</span> Outlast</p>
+    </footer>
+
+    <noscript><p class="load-error">Please turn on JavaScript to see the board.</p></noscript>
+
+    <script src="assets/squares.js?v=lxi4"></script>
+    <script>
+        Squares.load('data/superbowl_squares.js', () => {
+            const { el, money } = Squares;
+            const config = SUPERBOWL_CONFIG;
+            const board = { config, squares: SUPERBOWL_SQUARES, numbers: SUPERBOWL_NUMBERS, scores: SUPERBOWL_SCORES };
+            const drawn = Squares.isDrawn(board.numbers);
+            const { pot, team, prizes } = Squares.totals(config);
+            const price = money(config.pricePerSquare);
+            const teamPercent = config.teamShare * 100 + '%';
+            const set = (id, text) => { document.getElementById(id).textContent = text; };
+
+            document.title = config.event + ' Squares - Batbusters';
+            set('title', config.event + ' Squares');
+            set('fundraiser', config.fundraiser + ' fundraiser');
+            set('matchup', config.team1 + ' vs ' + config.team2);
+            set('when', config.date + ', ' + config.kickoffTime);
+            set('where', config.venue + ', ' + config.city);
+            set('price', price);
+            set('open-count', board.squares.filter(s => s === null).length + ' of 100');
+            set('prizes', money(prizes));
+            set('support', teamPercent + ' of the pot supports the ' + config.fundraiser + ' team\'s ' + config.season + '.');
+            set('pay-price', price);
+            set('venmo', config.payment.venmo);
+            set('pay-note', 'Last 4: ' + config.payment.last4 + '. Memo: "' + config.payment.memo +
+                '" plus your square numbers.');
+
+            const openText = drawn
+                ? 'Unsold: belongs to the team'
+                : 'Open for ' + price + '. Venmo ' + config.payment.venmo + ' with the memo "' + config.payment.memo + '" and this number.';
+            Squares.renderBoard(document.getElementById('board'), board,
+                index => Squares.showDetails(board, index, openText));
+            document.addEventListener('keydown', e => { if (e.key === 'Escape') Squares.closeDetails(); });
+            Squares.renderQuarters(document.getElementById('quarters'), board);
+
+            document.getElementById('rules').append(...[
+                'Each square costs ' + price + '. A full board makes a ' + money(pot) + ' pot: ' + money(prizes) +
+                    ' in prizes and ' + money(team) + ' for the team.',
+                'Before kickoff, the digits 0 to 9 are drawn at random for each column (' + config.team1 +
+                    ') and each row (' + config.team2 + ').',
+                'At the end of each quarter, take the last digit of each team\'s total score. The square where those two digits meet wins. For example, 17 to 13 is column 7, row 3.',
+                'The ' + money(config.payouts.final) + ' final prize uses the final score, including any overtime.',
+                'Unsold squares go to the team. If one wins, the team keeps that prize.',
+                'Names appear as first name and last initial only.'
+            ].map(text => el('li', null, text)));
+
+            const kickoff = new Date(config.kickoff);
+            function updateCountdown() {
+                const minutes = Math.floor((kickoff - Date.now()) / 60000);
+                if (minutes < 0) { set('countdown', 'Started'); return; }
+                set('countdown', Math.floor(minutes / 1440) + 'd ' + Math.floor(minutes / 60) % 24 + 'h ' + minutes % 60 + 'm');
+            }
+            updateCountdown();
+            setInterval(updateCountdown, 10000);
+        });
+    </script>
+</body>
+</html>

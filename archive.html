@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Super Bowl LX Board (Archive) - Batbusters</title>
+    <meta name="theme-color" content="#120c0d">
+    <link rel="icon" type="image/png" href="assets/brand/favicon.png?v=lxi4">
+    <link rel="apple-touch-icon" href="assets/brand/favicon.png?v=lxi4">
+    <link rel="stylesheet" href="assets/site.css?v=lxi4">
+</head>
+<body>
+    <header class="site-header">
+        <div class="logo-panel"><img src="assets/brand/wordmark.png?v=lxi4" alt="Batbusters" class="hero" width="1280" height="543"></div>
+        <p class="kicker">12U Travel Softball</p>
+        <h1 id="title">Archived board</h1>
+        <p class="matchup" id="matchup"></p>
+        <p id="date"></p>
+    </header>
+
+    <main>
+        <section>
+            <h2>Final board</h2>
+            <p class="note">This is a read-only record of last year's game. Tap a square for details.</p>
+            <div id="board"></div>
+        </section>
+        <section>
+            <h2>Quarter winners</h2>
+            <p id="winners"></p>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <a href="index.html">This year's board</a>
+        <p class="tagline">Outwork <span aria-hidden="true">◆</span> Outplay <span aria-hidden="true">◆</span> Outlast</p>
+    </footer>
+
+    <script src="assets/squares.js?v=lxi4"></script>
+    <script>
+        Squares.load('data/archive/2026_lx.js', () => {
+            const board = ARCHIVE_2026_LX;
+            const { config, squares, numbers, scores } = board;
+            const set = (id, text) => { document.getElementById(id).textContent = text; };
+            set('title', config.event + ' Squares');
+            set('matchup', config.team1 + ' vs ' + config.team2);
+            set('date', config.date);
+            Squares.renderBoard(document.getElementById('board'), board,
+                index => Squares.showDetails(board, index, 'Unsold'));
+            document.addEventListener('keydown', e => { if (e.key === 'Escape') Squares.closeDetails(); });
+            const winners = Squares.quarterResults(numbers, scores).filter(r => r.index !== null);
+            set('winners', winners.length
+                ? winners.map(r => r.label + ': ' + squares[r.index] + ' (square ' + (r.index + 1) + ')').join('. ')
+                : 'Quarter scores were not saved for this game, so winners are not shown.');
+        });
+    </script>
+</body>
+</html>

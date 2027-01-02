@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200">
+  <defs>
+    <radialGradient id="ball" cx="38%" cy="30%" r="75%">
+      <stop offset="0" stop-color="#fbf27a"/><stop offset=".55" stop-color="#ecd92b"/><stop offset="1" stop-color="#a98d0c"/>
+    </radialGradient>
+    <clipPath id="edge"><circle cx="100" cy="100" r="98"/></clipPath>
+  </defs>
+  <circle cx="100" cy="100" r="98" fill="url(#ball)"/>
+  <g clip-path="url(#edge)" fill="none" stroke="#a5121c">
+    <path d="M34 8C66 62 66 138 34 192" stroke-width="2.5"/>
+    <path d="M34 8C66 62 66 138 34 192" stroke-width="15" stroke-dasharray="3 9"/>
+    <path d="M166 8C134 62 134 138 166 192" stroke-width="2.5"/>
+    <path d="M166 8C134 62 134 138 166 192" stroke-width="15" stroke-dasharray="3 9"/>
+  </g>
+</svg>
