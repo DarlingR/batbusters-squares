@@ -4,7 +4,7 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
-import { webcrypto } from 'node:crypto';
+import { createHash, webcrypto } from 'node:crypto';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = path => readFileSync(join(root, path), 'utf8');
@@ -178,8 +178,8 @@ check('pages carry the Batbusters branding', pages.flatMap(page => {
     const html = read(page);
     return [
         expect(/<link rel="stylesheet" href="assets\/site\.css[?"]/.test(html), `${page}: does not use assets/site.css`),
-        expect(/<header class="site-header[^>]*>\s*<img src="assets\/brand\/wordmark\.png\?v=[\w.-]+" alt="Batbusters" class="hero"/.test(html),
-            `${page}: the header does not start with the wordmark image hero`),
+        expect(/<header class="site-header[^>]*>\s*<div class="logo-panel">\s*<img src="assets\/brand\/wordmark\.png\?v=[\w.-]+" alt="Batbusters" class="hero"/.test(html),
+            `${page}: the header does not start with the wordmark image hero in its light panel`),
         expect(!/<(?!img\b)\w+[^>]*class="[^"]*\bhero\b/.test(html), `${page}: the hero must be the wordmark image, not text`),
         expect(/<link rel="icon"[^>]*href="assets\/brand\/favicon\.png[?"]/.test(html), `${page}: no favicon`),
         expect(/<link rel="apple-touch-icon"[^>]*href="assets\/brand\/favicon\.png[?"]/.test(html), `${page}: no apple-touch-icon`),
@@ -189,6 +189,76 @@ check('pages carry the Batbusters branding', pages.flatMap(page => {
 check('brand images used by styles and the share image exist',
     ['wordmark.png', 'b-logo.png', 'softball.svg', 'favicon.png'].map(name =>
         expect(existsSync(join(root, 'assets/brand', name)), `assets/brand/${name} is missing`)));
+
+// The hero logo must show exactly as the file is: same bytes, and nothing drawn on, around or over it by the page.
+const LOGO_SHA256 = '7cb4d95d0ec850fad8a4af1f4029707d787557b89c8e90c9fc1efd3df58976d2';
+const logoSha = createHash('sha256').update(readFileSync(join(root, 'assets/brand/wordmark.png'))).digest('hex');
+check('wordmark.png is the original logo file', expect(logoSha === LOGO_SHA256, `SHA-256 is ${logoSha}`));
+
+// Filters, masks, blending and so on also reach the logo from the elements around it.
+const INHERITED_EFFECTS = /^(?:filter|backdrop-filter|opacity|mix-blend-mode|mask.*|clip|clip-path|transform|rotate|scale|perspective|animation.*)$/;
+const LOGO_EFFECTS = /^(?:.*shadow|.*stroke.*|outline.*|border.*|background.*|fill|object-.*|content|image-rendering)$/;
+const logoElements = [
+    { tag: 'img', classes: ['hero'], logo: true },
+    { tag: 'div', classes: ['logo-panel'] },
+    { tag: 'header', classes: ['site-header', 'compact'] },
+    { tag: 'body', classes: [] },
+    { tag: 'html', classes: [] }
+];
+// Does the last part of a selector match the element? Errs towards yes, for example on attribute selectors.
+function selects(selector, element) {
+    if (/::|:(?:before|after)\b/.test(selector)) return false;     // drawn as separate boxes
+    const plain = selector.replace(/:root\b/g, 'html').replace(/\[[^\]]*\]/g, '')
+        .replace(/:(?:is|where)\(([^()]*)\)/g, '$1').replace(/:[\w-]+\([^()]*\)/g, '');
+    const parts = plain.trim().split(/[\s>+~]+/);
+    const last = parts.pop();
+    if (/:focus/.test(last) && !/hero/.test(last)) return false;   // the logo cannot be focused
+    const fits = (part, { tag, classes }) => {
+        const name = part.match(/^[a-z][\w-]*/i)?.[0].toLowerCase();
+        return !/#/.test(part) && (!name || name === tag) && [...part.matchAll(/\.([\w-]+)/g)].every(m => classes.includes(m[1]));
+    };
+    // Everything before the last part has to be one of the elements around the logo.
+    return fits(last, element) && parts.every(part => logoElements.some(e => fits(part, e)));
+}
+function logoEffects(file, css) {
+    const plain = css.replace(/\/\*[\s\S]*?\*\//g, '').replace(/"[^"]*"|'[^']*'/g, '""');
+    return [...plain.matchAll(/([^{}]+)\{([^{}]*)\}/g)].flatMap(([, before, block]) => {
+        const selectors = before.split(';').pop().trim().replace(/\(([^()]*)\)/g, m => m.replace(/,/g, '\0'))
+            .split(',').flatMap(s => /:(?:is|where)\(/.test(s)
+                ? s.match(/:(?:is|where)\(([^()]*)\)/)[1].split('\0').map(option => s.replace(/:(?:is|where)\([^()]*\)/, option.trim()))
+                : [s.replace(/\0/g, ',')]);
+        const hit = logoElements.filter(element => selectors.some(s => selects(s, element)));
+        if (!hit.length) return [];
+        return block.split(';').map(d => d.split(':')[0].trim().toLowerCase().replace(/^-(?:webkit|moz|ms)-/, ''))
+            .filter(p => INHERITED_EFFECTS.test(p) || (hit.some(e => e.logo) && LOGO_EFFECTS.test(p)))
+            .map(p => `${file}: "${before.split(';').pop().trim()}" sets ${p}, which changes how the logo looks`);
+    });
+}
+// Make sure the check itself still catches what it is for.
+const caught = ['.hero { filter: drop-shadow(0 0 2px #fff) }', '.site-header img { -webkit-filter: url(#outline) }',
+    '@media (min-width: 1px) { .a, img.hero { outline: 1px solid } }', ':is(.hero, .b) { box-shadow: 0 0 1px }',
+    '.logo-panel { opacity: 0.9 }', '.hero { -webkit-text-stroke: 1px #fff }'];
+check('no filter, shadow, stroke, outline or other effect on the hero logo', [
+    ...caught.filter(css => !logoEffects('test', css).length).map(css => `the check misses: ${css}`),
+    ...files.filter(f => f.endsWith('.css')).flatMap(f => logoEffects(f, read(f))),
+    ...pages.flatMap(page => {
+        const html = read(page);
+        const styles = [...html.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/gi)].map(m => m[1]).join('\n');
+        const heroes = html.match(/<img\b[^>]*\bhero\b[^>]*>/gi) ?? [];
+        const around = html.match(/<(?:html|body|header)\b[^>]*>|<[^>]*\blogo-panel\b[^>]*>/gi) ?? [];
+        return [
+            ...logoEffects(page, styles),
+            expect(heroes.length === 1, `${page}: expected one hero logo, found ${heroes.length}`),
+            ...heroes.map(tag => expect(
+                /^<img src="assets\/brand\/wordmark\.png\?v=[\w.-]+" alt="Batbusters" class="hero" width="1280" height="543">$/.test(tag),
+                `${page}: the hero logo has an inline style or other extra attribute: ${tag}`)),
+            ...around.map(tag => expect(!/\s(?:style|filter)\s*=/i.test(tag), `${page}: inline style around the logo: ${tag}`)),
+            expect(!/<filter\b|<fe[A-Z]\w+/i.test(html), `${page}: contains an SVG filter`)
+        ];
+    }),
+    ...findText(files.filter(f => /\.(html|js)$/.test(f)), /querySelector\w*\([^)]*(?:hero|logo-panel)|getElementsByClassName\([^)]*(?:hero|logo-panel)/)
+        .map(line => `script reaches for the logo: ${line}`)
+]);
 
 // Browsers keep old copies of assets, so every local asset link needs ?v=<version>, the same one everywhere.
 // Data files opened with Squares.load() are the exception: it adds ?v=<current time> itself.
@@ -202,10 +272,14 @@ const assetLinks = [...pages, ...files.filter(f => f.endsWith('.css'))].flatMap(
         .filter(link => !/^(?:[a-z]+:|\/\/)/i.test(link) && /\.(?:css|js|png|jpe?g|svg|ico|gif|webp)(?:[?#]|$)/i.test(link))
         .map(link => ({ file, link, version: link.match(/\?v=([\w.-]+)$/)?.[1] }));
 });
+const VERSION = 'lxi4';
 const versions = [...new Set(assetLinks.map(a => a.version).filter(Boolean))];
 check(`local asset links have a version (${versions.join(', ')})`, [
     ...new Set(assetLinks.filter(a => !a.version).map(a => `${a.file}: ${a.link} has no ?v=`)),
     expect(versions.length === 1, `expected one version everywhere, found: ${versions.join(', ') || 'none'}`),
+    expect(versions.every(v => v === VERSION), `expected version ${VERSION}, found: ${versions.join(', ')}`),
+    // Also covers the addresses that old pages redirect to
+    ...findText([...pages, ...files.filter(f => f.endsWith('.css'))], new RegExp(`\\?v=(?!${VERSION}(?![\\w.-]))[\\w.-]`)),
     expect(/script\.src = src \+ '\?v=' \+ Date\.now\(\)/.test(read('assets/squares.js')), 'Squares.load() no longer adds ?v= to data files')
 ]);
 

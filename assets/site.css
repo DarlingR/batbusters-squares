@@ -11,6 +11,7 @@
     --crimson: #c8141f;     /* flyer bars and stripes */
     --ball: #f2e03a;        /* softball yellow: matchup, Venmo, winners */
     --white: #fff;
+    --paper: #faf7f2;       /* off-white panel behind the logo */
     --muted: #cdc3c5;
     --ink: #1d0c10;         /* text on light surfaces */
     --display: 'Oswald', 'Arial Narrow', Impact, sans-serif;
@@ -50,13 +51,16 @@ h1, h2, h3 { font-family: var(--display); font-weight: 700; font-style: italic; 
         url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='840 0 240 340'%3E%3Cpath fill='%238c0000' d='M1070 0h10v340H934zM1010 0h34L908 340h-34z'/%3E%3Cpath fill='%234f0012' d='M969 0h18L851 340h-18z'/%3E%3C/svg%3E") right top no-repeat;
     background-size: clamp(100px, 24vw, 260px) auto;
 }
-/* Script wordmark. It is dark red, so it needs a white outline to stand out on black. */
-.hero {
-    display: block; width: min(600px, 84vw); height: auto; margin: 0 auto;
-    filter: drop-shadow(2px 0 0 #fff) drop-shadow(-2px 0 0 #fff) drop-shadow(0 2px 0 #fff) drop-shadow(0 -2px 0 #fff)
-        drop-shadow(0 8px 12px rgba(0, 0, 0, 0.6));
+/* Light slanted panel with crimson edge bars, so the dark red logo reads clearly. Only the
+   ::before leans; the logo itself is shown exactly as the file is, with no effects. */
+.logo-panel { position: relative; isolation: isolate; width: fit-content; margin: 0 auto; padding: clamp(14px, 2.6vw, 26px) clamp(20px, 5.6vw, 56px); }
+.logo-panel::before {
+    --bar: clamp(6px, 1.2vw, 12px);
+    content: ''; position: absolute; inset: 0; z-index: -1; transform: var(--slant);
+    background: linear-gradient(90deg, var(--crimson) var(--bar), var(--paper) 0 calc(100% - var(--bar)), var(--crimson) 0);
 }
-.site-header.compact .hero { width: min(480px, 84vw); }
+.hero { display: block; width: min(600px, 74vw); height: auto; }
+.site-header.compact .hero { width: min(480px, 74vw); }
 .site-header .kicker {
     display: flex; align-items: center; justify-content: center; gap: 12px; margin-top: clamp(8px, 2vw, 18px);
     font-family: var(--display); font-weight: 500; font-size: clamp(1rem, 3vw, 1.5rem); line-height: 1.3; text-transform: uppercase; white-space: nowrap;
